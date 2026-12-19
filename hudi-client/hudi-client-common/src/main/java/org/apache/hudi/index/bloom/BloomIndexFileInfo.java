@@ -18,6 +18,8 @@
 
 package org.apache.hudi.index.bloom;
 
+import org.apache.hudi.common.util.StringUtils;
+
 import lombok.Value;
 
 import java.io.Serializable;
@@ -55,7 +57,9 @@ public class BloomIndexFileInfo implements Serializable {
    * Does the given key fall within the range (inclusive).
    */
   public boolean isKeyInRange(String recordKey) {
-    return Objects.requireNonNull(minRecordKey).compareTo(recordKey) <= 0
-        && Objects.requireNonNull(maxRecordKey).compareTo(recordKey) >= 0;
+    return StringUtils.UTF8_LEXICOGRAPHIC_COMPARATOR.compare(
+        Objects.requireNonNull(minRecordKey), recordKey) <= 0
+        && StringUtils.UTF8_LEXICOGRAPHIC_COMPARATOR.compare(
+            Objects.requireNonNull(maxRecordKey), recordKey) >= 0;
   }
 }

@@ -60,6 +60,18 @@ public class TestBloomIndexFileInfo {
   }
 
   @Test
+  void isKeyInRangeUsesUtf8ByteOrderForSupplementaryCharacters() {
+    // UTF-8 orders U+E000 (EE ...) before U+10000 (F0 ...), while UTF-16 code-unit
+    // ordering puts the supplementary character's high surrogate before U+E000.
+    String bmpPrivateUse = "\uE000";
+    String supplementary = "\uD800\uDC00";
+    BloomIndexFileInfo info = new BloomIndexFileInfo("f1", bmpPrivateUse, supplementary);
+
+    assertTrue(info.isKeyInRange(bmpPrivateUse));
+    assertTrue(info.isKeyInRange(supplementary));
+  }
+
+  @Test
   void isKeyInRangeRequiresBounds() {
     BloomIndexFileInfo noRange = new BloomIndexFileInfo("f1");
     // isKeyInRange does not guard on hasKeyRanges(); with no bounds set it currently
